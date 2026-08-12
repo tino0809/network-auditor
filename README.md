@@ -5,7 +5,7 @@ combina piezas del enfoque de varias herramientas conocidas (inventario
 tipo Fing, DNS tipo Pi-hole, NetFlow tipo ntopng/GlassWire, capturas e
 IDS tipo Security Onion/Wireshark) en un solo dashboard web, con login,
 lista para desplegarse en la red interna de un equipo o empresa —
-no solo en tu propia Mac.
+no solo en tu propia Mac/Windows.
 
 ## Capacidades
 

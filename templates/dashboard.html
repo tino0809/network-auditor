@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auditor de Red Doméstica</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d0f;
+    --panel: #10151a;
+    --panel-border: #1c242b;
+    --text-primary: #dce4e8;
+    --text-muted: #5f6f78;
+    --accent: #35d68a;
+    --accent-dim: #1f6b47;
+    --alert: #f0a63a;
+    --alert-dim: #6b4d1a;
+    --danger: #e5555f;
+    --grid-line: #141a1f;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    padding: 0 0 60px 0;
+  }
+
+  header {
+    border-bottom: 1px solid var(--panel-border);
+    padding: 28px 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+
+  .title-block h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .pulse-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 0 rgba(53, 214, 138, 0.6);
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(53, 214, 138, 0.5); }
+    70%  { box-shadow: 0 0 0 10px rgba(53, 214, 138, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(53, 214, 138, 0); }
+  }
+
+  .title-block p {
+    color: var(--text-muted);
+    font-size: 12.5px;
+    margin-top: 6px;
+    letter-spacing: 0.03em;
+  }
+
+  .scan-controls {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+
+  .scan-controls input {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    padding: 10px 14px;
+    border-radius: 4px;
+    width: 190px;
+  }
+
+  .scan-controls input:focus {
+    outline: none;
+    border-color: var(--accent-dim);
+  }
+
+  button.scan-btn {
+    background: var(--accent);
+    color: #05130c;
+    border: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 13px;
+    padding: 10px 20px;
+    border-radius: 4px;
+    cursor: pointer;
+    letter-spacing: 0.03em;
+    transition: filter 0.15s ease;
+  }
+
+  button.scan-btn:hover { filter: brightness(1.12); }
+  button.scan-btn:disabled { opacity: 0.5; cursor: wait; }
+
+  main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 36px 40px 0;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+
+  .stat-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    padding: 18px 20px;
+  }
+
+  .stat-card .label {
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .stat-card .value {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 30px;
+    font-weight: 700;
+    margin-top: 6px;
+  }
+
+  .stat-card.accent .value { color: var(--accent); }
+  .stat-card.alert .value { color: var(--alert); }
+
+  section.panel {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .panel-head {
+    padding: 16px 22px;
+    border-bottom: 1px solid var(--panel-border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .panel-head h2 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--text-muted);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+
+  thead th {
+    text-align: left;
+    padding: 12px 22px;
+    color: var(--text-muted);
+    font-weight: 500;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    border-bottom: 1px solid var(--panel-border);
+  }
+
+  tbody td {
+    padding: 13px 22px;
+    border-bottom: 1px solid var(--grid-line);
+    color: var(--text-primary);
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: rgba(255,255,255,0.02); }
+
+  .status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--accent);
+    margin-right: 8px;
+  }
+
+  .vendor-unknown { color: var(--alert); }
+
+  .badge {
+    font-size: 10.5px;
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+  .badge.new { background: var(--alert-dim); color: var(--alert); }
+  .badge.recording {
+    background: rgba(229, 85, 95, 0.15);
+    color: var(--danger);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .badge.recording::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--danger);
+    animation: pulse 1.4s infinite;
+  }
+  .badge.completed { background: rgba(53, 214, 138, 0.12); color: var(--accent); }
+
+  .row-btn {
+    background: transparent;
+    border: 1px solid var(--panel-border);
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 5px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    margin-right: 6px;
+  }
+  .row-btn:hover { border-color: var(--accent-dim); color: var(--accent); }
+  .row-btn.stop { border-color: var(--danger); color: var(--danger); }
+  .row-btn.stop:hover { background: rgba(229, 85, 95, 0.1); }
+  .row-btn.live { border-color: var(--alert-dim); color: var(--alert); }
+  .row-btn.live:hover { background: rgba(240, 166, 58, 0.1); border-color: var(--alert); }
+
+  a.download-link {
+    color: var(--accent);
+    text-decoration: none;
+    font-size: 12px;
+  }
+  a.download-link:hover { text-decoration: underline; }
+
+  select.mini-select {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    padding: 5px 8px;
+    border-radius: 4px;
+  }
+
+  .empty-state {
+    padding: 50px 22px;
+    text-align: center;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.8;
+  }
+
+  .alert-list { padding: 6px 0; }
+  .alert-item {
+    padding: 12px 22px;
+    border-bottom: 1px solid var(--grid-line);
+    font-size: 12.5px;
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-primary);
+  }
+  .alert-item:last-child { border-bottom: none; }
+  .alert-item .ts { color: var(--text-muted); }
+
+  footer {
+    max-width: 1180px;
+    margin: 40px auto 0;
+    padding: 0 40px;
+    color: var(--text-muted);
+    font-size: 11.5px;
+    line-height: 1.7;
+  }
+
+  @media (max-width: 720px) {
+    .stat-row { grid-template-columns: repeat(2, 1fr); }
+    header { padding: 22px 20px; }
+    main { padding: 28px 20px 0; }
+    footer { padding: 0 20px; }
+    .scan-controls input { width: 130px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="title-block">
+    <h1><span class="pulse-dot"></span> AUDITOR DE RED</h1>
+    <p>Escáner de dispositivos locales &middot; monitoreo continuo</p>
+  </div>
+  <div class="scan-controls">
+    <input type="text" id="networkInput" value="192.168.0.0/24" spellcheck="false" title="Rango de red">
+    <input type="text" id="interfaceInput" value="en0" spellcheck="false" title="Interfaz de red" style="width:80px;">
+    <button class="scan-btn" id="scanBtn" onclick="triggerScan()">Escanear ahora</button>
+  </div>
+</header>
+
+<main>
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="label">Dispositivos totales</div>
+      <div class="value" id="statTotal">—</div>
+    </div>
+    <div class="stat-card accent">
+      <div class="label">Vistos hoy</div>
+      <div class="value" id="statToday">—</div>
+    </div>
+    <div class="stat-card alert">
+      <div class="label">Alertas nuevas</div>
+      <div class="value" id="statAlerts">—</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Última actualización</div>
+      <div class="value" id="statUpdated" style="font-size:16px;">—</div>
+    </div>
+  </div>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Reportes descargables</h2>
+    </div>
+    <div style="padding:18px 22px; display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+      <button class="scan-btn" onclick="downloadReport('pdf')" style="padding:9px 18px;">
+        📄 Reporte PDF (24h)
+      </button>
+      <span style="color:var(--panel-border);">|</span>
+      <span style="font-size:11.5px; color:var(--text-muted); margin-right:4px;">CSV:</span>
+      <button class="row-btn" onclick="downloadReport('csv', 'devices')">Dispositivos</button>
+      <button class="row-btn" onclick="downloadReport('csv', 'alerts')">Alertas</button>
+      <button class="row-btn" onclick="downloadReport('csv', 'threats')">Amenazas</button>
+      <button class="row-btn" onclick="downloadReport('csv', 'dns')">DNS</button>
+      <button class="row-btn" onclick="downloadReport('csv', 'top_talkers')">Tráfico</button>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Log de auditoría</h2>
+    </div>
+    <div id="auditWrap">
+      <div class="empty-state">Cargando…</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Dispositivos conocidos</h2>
+    </div>
+    <div id="deviceTableWrap">
+      <div class="empty-state">Cargando datos…</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Tráfico de red &middot; NetFlow</h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="flowStatusBadge" class="badge" style="background:#1c242b; color:var(--text-muted);">detenido</span>
+        <button class="scan-btn" id="flowToggleBtn" onclick="toggleFlow()" style="padding:6px 14px; font-size:12px;">Iniciar monitoreo</button>
+      </div>
+    </div>
+    <div id="flowWrap">
+      <div class="empty-state">
+        Monitorea volumen de datos, protocolos y dominios (SNI) por dispositivo
+        en toda la red — igual que ntopng/GlassWire. Solo metadatos, nunca contenido.
+        Actívalo con el botón de arriba.
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Detección de amenazas</h2>
+      <button class="scan-btn" onclick="runThreatScan()" style="padding:6px 14px; font-size:12px;">Ejecutar análisis</button>
+    </div>
+    <div id="threatsWrap">
+      <div class="empty-state">
+        Analiza los metadatos recolectados en busca de escaneos de puertos,
+        beaconing (patrones de C2), volumen de datos inusual, y coincidencias
+        con listas de bloqueo. Presiona "Ejecutar análisis" para correrlo.
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Actividad DNS &middot; visibilidad de red</h2>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <span id="dnsStatusBadge" class="badge" style="background:#1c242b; color:var(--text-muted);">detenido</span>
+        <button class="scan-btn" id="dnsToggleBtn" onclick="toggleDns()" style="padding:6px 14px; font-size:12px;">Iniciar monitoreo</button>
+      </div>
+    </div>
+    <div id="dnsWrap">
+      <div class="empty-state">
+        El monitoreo DNS registra qué dominios consulta cada dispositivo (metadatos de red,
+        no contenido). Actívalo con el botón de arriba.
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Wireshark en vivo</h2>
+    </div>
+    <div id="liveWrap">
+      <div class="empty-state">
+        Sin sesiones en vivo activas. Usa el botón "🦈 Live" en la tabla de
+        dispositivos para conectar Wireshark en tiempo real a un equipo específico.
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Capturas de paquetes (.pcap)</h2>
+    </div>
+    <div id="capturesWrap">
+      <div class="empty-state">
+        Sin capturas todavía. Usa el botón "Capturar" en la tabla de dispositivos
+        para iniciar una captura completa de tráfico de un equipo específico.
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Registro de alertas</h2>
+    </div>
+    <div class="alert-list" id="alertList">
+      <div class="empty-state">Sin alertas todavía.</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Herramienta de auditoría para uso en redes propias. Ejecuta escaneos de descubrimiento
+  (Nmap -sn) y registra la aparición de nuevos dispositivos por dirección MAC.
+</footer>
+
+<script>
+let dnsFilterIp = null;
+
+async function loadData() {
+  try {
+    const [devicesRes, alertsRes, capturesRes, dnsStatusRes, liveRes, flowStatusRes, threatsRes, auditRes] = await Promise.all([
+      fetch('/api/devices'),
+      fetch('/api/alerts'),
+      fetch('/api/captures'),
+      fetch('/api/dns/status'),
+      fetch('/api/live/list'),
+      fetch('/api/flows/status'),
+      fetch('/api/threats'),
+      fetch('/api/audit')
+    ]);
+    const devices = await devicesRes.json();
+    const alerts = await alertsRes.json();
+    const captures = await capturesRes.json();
+    const dnsStatus = await dnsStatusRes.json();
+    const liveSessions = await liveRes.json();
+    const flowStatus = await flowStatusRes.json();
+    const threats = await threatsRes.json();
+    const auditEntries = await auditRes.json();
+
+    const activeIps = captures.filter(c => c.is_active).map(c => c.ip);
+    const activeLiveIps = liveSessions.map(s => s.ip);
+
+    renderDevices(devices, activeIps, activeLiveIps);
+    renderAlerts(alerts);
+    renderCaptures(captures);
+    renderDnsStatus(dnsStatus);
+    renderLiveSessions(liveSessions);
+    renderFlowStatus(flowStatus);
+    renderThreats(threats);
+    renderAudit(auditEntries);
+    renderStats(devices, alerts);
+
+    if (dnsStatus.running) {
+      loadDns();
+    }
+    if (flowStatus.running) {
+      loadFlows();
+    }
+  } catch (e) {
+    console.error('Error cargando datos', e);
+  }
+}
+
+function renderStats(devices, alerts) {
+  const today = new Date().toISOString().slice(0, 10);
+  const seenToday = devices.filter(d => (d.last_seen || '').startsWith(today)).length;
+  document.getElementById('statTotal').textContent = devices.length;
+  document.getElementById('statToday').textContent = seenToday;
+  document.getElementById('statAlerts').textContent = alerts.length;
+  document.getElementById('statUpdated').textContent =
+    new Date().toLocaleTimeString('es-DO', { hour: '2-digit', minute: '2-digit' });
+}
+
+function renderDevices(devices, activeCaptureIps, activeLiveIps) {
+  activeCaptureIps = activeCaptureIps || [];
+  activeLiveIps = activeLiveIps || [];
+  const wrap = document.getElementById('deviceTableWrap');
+  if (!devices.length) {
+    wrap.innerHTML = `<div class="empty-state">
+      Todavía no hay escaneos registrados.<br>
+      Corre <strong>python monitor.py TU_RANGO_DE_RED</strong> o usa "Escanear ahora".
+    </div>`;
+    return;
+  }
+
+  const rows = devices.map(d => {
+    const isCapturing = activeCaptureIps.includes(d.ip);
+    const isLive = activeLiveIps.includes(d.ip);
+    const actionBtn = isCapturing
+      ? `<button class="row-btn stop" onclick="stopCapture('${d.ip}')">■ Detener</button>`
+      : `<button class="row-btn" onclick="startCapture('${d.ip}')">● Capturar</button>`;
+    const liveBtn = isLive
+      ? `<button class="row-btn stop" onclick="stopLive('${d.ip}')">■ Live</button>`
+      : `<button class="row-btn live" onclick="startLive('${d.ip}')">🦈 Live</button>`;
+    return `
+    <tr>
+      <td><span class="status-dot"></span>${esc(d.ip)}</td>
+      <td>${esc(d.mac)}</td>
+      <td class="${d.vendor === 'Desconocido' ? 'vendor-unknown' : ''}">${esc(d.vendor || 'Desconocido')}${d.label ? ' — ' + esc(d.label) : ''}</td>
+      <td>${formatDate(d.first_seen)}</td>
+      <td>${formatDate(d.last_seen)}</td>
+      <td>${d.times_seen}</td>
+      <td>${actionBtn}${liveBtn}<button class="row-btn" onclick="filterDnsByIp('${d.ip}')">DNS</button></td>
+    </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr>
+          <th>IP</th><th>MAC</th><th>Fabricante</th>
+          <th>Primera vez visto</th><th>Última vez visto</th><th>Veces detectado</th><th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+function renderAlerts(alerts) {
+  const wrap = document.getElementById('alertList');
+  if (!alerts.length) {
+    wrap.innerHTML = '<div class="empty-state">Sin alertas todavía.</div>';
+    return;
+  }
+  wrap.innerHTML = alerts.map(a => `
+    <div class="alert-item">
+      <span><span class="badge new">nuevo</span> &nbsp;${esc(a.message)}</span>
+      <span class="ts">${formatDate(a.timestamp)}</span>
+    </div>
+  `).join('');
+}
+
+function esc(value) {
+  // Escapa cualquier valor antes de insertarlo en innerHTML. Es obligatorio
+  // para todo dato que venga de la red (dominios DNS, vendor de MAC,
+  // hostnames, mensajes de alerta) porque esos strings los controla
+  // en última instancia el dispositivo/tráfico observado, no nosotros --
+  // un nombre de dominio malicioso podría contener HTML/JS.
+  if (value === null || value === undefined) return '';
+  return String(value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso);
+  return d.toLocaleString('es-DO', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+}
+
+async function triggerScan() {
+  const btn = document.getElementById('scanBtn');
+  const network = document.getElementById('networkInput').value.trim();
+  btn.disabled = true;
+  btn.textContent = 'Escaneando…';
+  try {
+    const res = await fetch('/api/scan', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ network })
+    });
+    await res.json();
+    await loadData();
+  } catch (e) {
+    console.error(e);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Escanear ahora';
+  }
+}
+
+// ---------- DNS ----------
+
+function renderDnsStatus(status) {
+  const badge = document.getElementById('dnsStatusBadge');
+  const btn = document.getElementById('dnsToggleBtn');
+  if (status.running) {
+    badge.textContent = 'activo';
+    badge.style.background = 'rgba(53, 214, 138, 0.12)';
+    badge.style.color = 'var(--accent)';
+    btn.textContent = 'Detener monitoreo';
+  } else {
+    badge.textContent = status.error ? 'error' : 'detenido';
+    badge.style.background = '#1c242b';
+    badge.style.color = status.error ? 'var(--danger)' : 'var(--text-muted)';
+    btn.textContent = 'Iniciar monitoreo';
+  }
+  if (status.error) {
+    document.getElementById('dnsWrap').innerHTML =
+      `<div class="empty-state">⚠ ${esc(status.error)}</div>`;
+  }
+}
+
+async function toggleDns() {
+  const statusRes = await fetch('/api/dns/status');
+  const status = await statusRes.json();
+  const iface = document.getElementById('interfaceInput').value.trim() || 'en0';
+
+  if (status.running) {
+    await fetch('/api/dns/stop', { method: 'POST' });
+  } else {
+    await fetch('/api/dns/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ interface: iface })
+    });
+  }
+  setTimeout(loadData, 800);
+}
+
+function filterDnsByIp(ip) {
+  dnsFilterIp = (dnsFilterIp === ip) ? null : ip;
+  loadDns();
+  document.getElementById('dnsWrap').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+async function loadDns() {
+  const url = dnsFilterIp ? `/api/dns?ip=${encodeURIComponent(dnsFilterIp)}` : '/api/dns';
+  const res = await fetch(url);
+  const queries = await res.json();
+  renderDns(queries);
+}
+
+function renderDns(queries) {
+  const wrap = document.getElementById('dnsWrap');
+  const filterNote = dnsFilterIp
+    ? `<div style="padding:10px 22px; font-size:12px; color:var(--text-muted); border-bottom:1px solid var(--panel-border);">
+         Filtrando por <strong style="color:var(--text-primary)">${dnsFilterIp}</strong>
+         &nbsp;<a href="#" onclick="filterDnsByIp('${dnsFilterIp}'); return false;" style="color:var(--accent);">quitar filtro</a>
+       </div>`
+    : '';
+
+  if (!queries.length) {
+    wrap.innerHTML = filterNote + `<div class="empty-state">Sin consultas DNS registradas todavía. Inicia el monitoreo y navega desde algún dispositivo de la red.</div>`;
+    return;
+  }
+
+  const rows = queries.slice(0, 60).map(q => `
+    <tr>
+      <td>${esc(q.ip)}</td>
+      <td>${esc(q.domain)}</td>
+      <td>${formatDate(q.timestamp)}</td>
+    </tr>
+  `).join('');
+
+  wrap.innerHTML = filterNote + `
+    <table>
+      <thead><tr><th>IP origen</th><th>Dominio consultado</th><th>Hora</th></tr></thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+// ---------- Capturas de paquetes ----------
+
+async function startCapture(ip) {
+  const iface = document.getElementById('interfaceInput').value.trim() || 'en0';
+  const res = await fetch('/api/capture/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ip, interface: iface })
+  });
+  const result = await res.json();
+  if (result.error) {
+    alert(result.error);
+  }
+  loadData();
+}
+
+async function stopCapture(ip) {
+  await fetch('/api/capture/stop', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ip })
+  });
+  loadData();
+}
+
+function renderCaptures(captures) {
+  const wrap = document.getElementById('capturesWrap');
+  if (!captures.length) {
+    wrap.innerHTML = `<div class="empty-state">
+      Sin capturas todavía. Usa el botón "● Capturar" en la tabla de dispositivos
+      para iniciar una captura completa de tráfico de un equipo específico.
+    </div>`;
+    return;
+  }
+
+  const rows = captures.map(c => {
+    const statusBadge = c.is_active
+      ? '<span class="badge recording">grabando</span>'
+      : '<span class="badge completed">completado</span>';
+    const action = c.is_active
+      ? `<button class="row-btn stop" onclick="stopCapture('${c.ip}')">■ Detener</button>`
+      : `<a class="download-link" href="/downloads/${c.filename}">⬇ Descargar .pcap</a>`;
+    return `
+      <tr>
+        <td>${esc(c.ip)}</td>
+        <td>${esc(c.filename)}</td>
+        <td>${formatDate(c.start_time)}</td>
+        <td>${c.end_time ? formatDate(c.end_time) : '—'}</td>
+        <td>${c.size_kb} KB</td>
+        <td>${statusBadge}</td>
+        <td>${action}</td>
+      </tr>`;
+  }).join('');
+
+  wrap.innerHTML = `
+    <table>
+      <thead>
+        <tr><th>IP</th><th>Archivo</th><th>Inicio</th><th>Fin</th><th>Tamaño</th><th>Estado</th><th></th></tr>
+      </thead>
+      <tbody>${rows}</tbody>
+    </table>
+  `;
+}
+
+// ---------- Wireshark en vivo ----------
+
+async function startLive(ip) {
+  const iface = document.getElementById('interfaceInput').value.trim() || 'en0';
+  const res = await fetch('/api/live/start', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ip, interface: iface })
+  });
+  const result = await res.json();
+  if (result.error) {
+    alert(result.error);
+  }
+  loadData();
+}
+
+async function stopLive(ip) {
+  await fetch('/api/live/stop', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ ip })
+  });
+  loadData();
+}
+
+function copyCommand(btn, cmd) {
+  navigator.clipboard.writeText(cmd).then(() => {
+    const original = btn.textContent;
+    btn.textContent = '✓ Copiado';
+    setTimeout(() => { btn.textContent = original; }, 1500);
+  });
+}
+
+function renderLiveSessions(sessions) {
+  const wrap = document.getElementById('liveWrap');
+  if (!sessions.length) {
+    wrap.innerHTML = `<div class="empty-state">
+      Sin sesiones en vivo activas. Usa el botón "🦈 Live" en la tabla de
+      dispositivos para conectar Wireshark en tiempo real a un equipo específico.
+    </div>`;
+    return;
+  }
+
+  const items = sessions.map(s => `
+    <div class="alert-item" style="align-items:center; flex-wrap:wrap; gap:10px;">
+      <span>
+        <span class="badge new">en vivo</span>
+        &nbsp;<strong>${esc(s.ip)}</strong> &middot; interfaz ${esc(s.interface)}
+        &middot; desde ${formatDate(s.start_time)}
+      </span>
+      <span style="display:flex; gap:8px; align-items:center;">
+        <code style="font-size:11px; color:var(--text-muted); background:#0d1216; padding:4px 8px; border-radius:4px;">${esc(s.wireshark_command)}</code>
+        <button class="row-btn" onclick="copyCommand(this, '${s.wireshark_command.replace(/'/g, "\\'")}')">Copiar</button>
+        <button class="row-btn stop" onclick="stopLive('${s.ip}')">■ Detener</button>
+      </span>
+    </div>
+  `).join('');
+
+  wrap.innerHTML = `<div class="alert-list">${items}</div>`;
+}
+
+// ---------- NetFlow (tráfico de red) ----------
+
+function renderFlowStatus(status) {
+  const badge = document.getElementById('flowStatusBadge');
+  const btn = document.getElementById('flowToggleBtn');
+  if (status.running) {
+    badge.textContent = 'activo';
+    badge.style.background = 'rgba(53, 214, 138, 0.12)';
+    badge.style.color = 'var(--accent)';
+    btn.textContent = 'Detener monitoreo';
+  } else {
+    badge.textContent = status.error ? 'error' : 'detenido';
+    badge.style.background = '#1c242b';
+    badge.style.color = status.error ? 'var(--danger)' : 'var(--text-muted)';
+    btn.textContent = 'Iniciar monitoreo';
+  }
+  if (status.error) {
+    document.getElementById('flowWrap').innerHTML = `<div class="empty-state">⚠ ${esc(status.error)}</div>`;
+  }
+}
+
+async function toggleFlow() {
+  const statusRes = await fetch('/api/flows/status');
+  const status = await statusRes.json();
+  const iface = document.getElementById('interfaceInput').value.trim() || 'en0';
+
+  if (status.running) {
+    await fetch('/api/flows/stop', { method: 'POST' });
+  } else {
+    await fetch('/api/flows/start', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ interface: iface })
+    });
+  }
+  setTimeout(loadData, 800);
+}
+
+function formatBytes(bytes) {
+  if (!bytes) return '0 B';
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let i = 0, val = bytes;
+  while (val >= 1024 && i < units.length - 1) { val /= 1024; i++; }
+  return `${val.toFixed(1)} ${units[i]}`;
+}
+
+async function loadFlows() {
+  const [talkersRes, protoRes] = await Promise.all([
+    fetch('/api/flows/top-talkers'),
+    fetch('/api/flows/protocols')
+  ]);
+  const talkers = await talkersRes.json();
+  const protocols = await protoRes.json();
+
+  const wrap = document.getElementById('flowWrap');
+  if (!talkers.length) {
+    wrap.innerHTML = `<div class="empty-state">
+      Monitoreo activo, esperando el primer volcado de datos (cada ~10s)…
+    </div>`;
+    return;
+  }
+
+  const maxBytes = Math.max(...talkers.map(t => t.total_bytes), 1);
+  const talkerRows = talkers.map(t => `
+    <tr>
+      <td>${esc(t.src_ip)}</td>
+      <td>${formatBytes(t.total_bytes)}</td>
+      <td>${t.total_packets}</td>
+      <td>${t.distinct_destinations}</td>
+      <td style="width:120px;">
+        <div style="background:var(--panel-border); border-radius:3px; height:6px; overflow:hidden;">
+          <div style="background:var(--accent); height:100%; width:${(t.total_bytes / maxBytes * 100).toFixed(0)}%;"></div>
+        </div>
+      </td>
+    </tr>
+  `).join('');
+
+  const protoRows = protocols.map(p => `
+    <span class="badge" style="background:#1c242b; color:var(--text-primary); margin-right:8px;">
+      ${esc(p.protocol)}: ${formatBytes(p.total_bytes)} (${p.flow_count} flujos)
+    </span>
+  `).join('');
+
+  wrap.innerHTML = `
+    <div style="padding:16px 22px; border-bottom:1px solid var(--panel-border);">${protoRows}</div>
+    <table>
+      <thead>
+        <tr><th>Dispositivo</th><th>Datos totales</th><th>Paquetes</th><th>Destinos distintos</th><th></th></tr>
+      </thead>
+      <tbody>${talkerRows}</tbody>
+    </table>
+  `;
+}
+
+// ---------- Detección de amenazas ----------
+
+async function runThreatScan() {
+  const wrap = document.getElementById('threatsWrap');
+  wrap.innerHTML = `<div class="empty-state">Analizando metadatos…</div>`;
+  await fetch('/api/threats/scan', { method: 'POST' });
+  await loadData();
+}
+
+function renderThreats(threats) {
+  const wrap = document.getElementById('threatsWrap');
+  if (!threats.length) {
+    wrap.innerHTML = `<div class="empty-state">
+      Sin alertas de amenazas todavía. Presiona "Ejecutar análisis" para correr las detecciones.
+    </div>`;
+    return;
+  }
+
+  const sevColor = { alta: 'var(--danger)', media: 'var(--alert)', baja: 'var(--text-muted)' };
+  const items = threats.map(t => `
+    <div class="alert-item">
+      <span>
+        <span class="badge" style="background:rgba(229,85,95,0.12); color:${sevColor[t.severity] || 'var(--text-muted)'};">${esc(t.severity)}</span>
+        &nbsp;<span class="badge" style="background:#1c242b; color:var(--text-muted);">${esc(t.category)}</span>
+        &nbsp;${esc(t.detail)}
+      </span>
+      <span class="ts">${formatDate(t.timestamp)}</span>
+    </div>
+  `).join('');
+
+  wrap.innerHTML = `<div class="alert-list">${items}</div>`;
+}
+
+// ---------- Log de auditoría ----------
+
+function renderAudit(entries) {
+  const wrap = document.getElementById('auditWrap');
+  if (!entries.length) {
+    wrap.innerHTML = `<div class="empty-state">Sin acciones registradas todavía.</div>`;
+    return;
+  }
+
+  const items = entries.slice(0, 30).map(e => `
+    <div class="alert-item">
+      <span>
+        <span class="badge" style="background:#1c242b; color:var(--text-muted);">${esc(e.action)}</span>
+        &nbsp;${esc(e.detail)}
+        &nbsp;<span style="color:var(--text-muted); font-size:11px;">desde ${esc(e.ip)}</span>
+      </span>
+      <span class="ts">${formatDate(e.timestamp)}</span>
+    </div>
+  `).join('');
+
+  wrap.innerHTML = `<div class="alert-list">${items}</div>`;
+}
+
+// ---------- Reportes descargables ----------
+
+function downloadReport(type, dataset) {
+  const url = type === 'pdf'
+    ? '/api/reports/pdf'
+    : `/api/reports/csv/${dataset}`;
+  // Navegación directa: el navegador respeta el header Content-Disposition
+  // y descarga el archivo sin necesidad de manejar el blob manualmente.
+  window.location.href = url;
+}
+
+loadData();
+setInterval(loadData, 15000); // refresca la vista cada 15s
+</script>
+
+</body>
+</html>

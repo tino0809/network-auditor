@@ -1,0 +1,28 @@
+version: "3.8"
+
+services:
+  network-auditor:
+    build: .
+    container_name: network-auditor
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    env_file:
+      - .env
+    volumes:
+      - auditor-data:/app/data
+      - auditor-captures:/app/captures
+      - auditor-live:/app/live_captures
+    # Necesario para que nmap/tcpdump/scapy puedan escanear y capturar
+    # tráfico dentro del contenedor. En un despliegue real, evalúa usar
+    # capabilities específicas (NET_RAW, NET_ADMIN) en vez de --privileged
+    # si tu orquestador lo permite -- es el principio de menor privilegio.
+    cap_add:
+      - NET_RAW
+      - NET_ADMIN
+    network_mode: host   # necesario para que el escaneo/sniff vea la LAN real
+
+volumes:
+  auditor-data:
+  auditor-captures:
+  auditor-live:

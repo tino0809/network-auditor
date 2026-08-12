@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Auditor de Red — Iniciar sesión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0d0f;
+    --panel: #10151a;
+    --panel-border: #1c242b;
+    --text-primary: #dce4e8;
+    --text-muted: #5f6f78;
+    --accent: #35d68a;
+    --danger: #e5555f;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    background-image:
+      linear-gradient(#141a1f 1px, transparent 1px),
+      linear-gradient(90deg, #141a1f 1px, transparent 1px);
+    background-size: 32px 32px;
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .login-card {
+    background: var(--panel);
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    padding: 40px 36px;
+    width: 100%;
+    max-width: 360px;
+  }
+  .login-card h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 19px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+  .pulse-dot {
+    width: 9px; height: 9px; border-radius: 50%;
+    background: var(--accent);
+  }
+  .login-card p.subtitle {
+    color: var(--text-muted);
+    font-size: 12.5px;
+    margin-bottom: 28px;
+  }
+  label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+  }
+  input[type=text], input[type=password] {
+    width: 100%;
+    background: #0d1216;
+    border: 1px solid var(--panel-border);
+    color: var(--text-primary);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13.5px;
+    padding: 11px 13px;
+    border-radius: 5px;
+    margin-bottom: 18px;
+  }
+  input:focus { outline: none; border-color: var(--accent); }
+  button {
+    width: 100%;
+    background: var(--accent);
+    color: #05130c;
+    border: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 600;
+    font-size: 13.5px;
+    padding: 12px;
+    border-radius: 5px;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+  }
+  button:hover { filter: brightness(1.1); }
+  .error-msg {
+    background: rgba(229, 85, 95, 0.1);
+    border: 1px solid rgba(229, 85, 95, 0.3);
+    color: var(--danger);
+    font-size: 12.5px;
+    padding: 10px 14px;
+    border-radius: 5px;
+    margin-bottom: 18px;
+  }
+</style>
+</head>
+<body>
+  <div class="login-card">
+    <h1><span class="pulse-dot"></span> AUDITOR DE RED</h1>
+    <p class="subtitle">Acceso restringido &middot; inicia sesión para continuar</p>
+
+    {% if error %}
+      <div class="error-msg">{{ error }}</div>
+    {% endif %}
+
+    <form method="POST">
+      <label for="username">Usuario</label>
+      <input type="text" id="username" name="username" autocomplete="username" autofocus required>
+
+      <label for="password">Contraseña</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required>
+
+      <button type="submit">Iniciar sesión</button>
+    </form>
+  </div>
+</body>
+</html>

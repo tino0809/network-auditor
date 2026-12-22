@@ -1,5 +1,36 @@
 # Auditor de Red
 
+> Proyecto de portafolio de seguridad defensiva. Panel web en Python y Flask para observar una red de laboratorio autorizada, investigar alertas y exportar evidencias.
+
+## Resumen técnico
+
+| Área | Implementación |
+| --- | --- |
+| Inventario | Descubrimiento de dispositivos y registro histórico en SQLite |
+| Monitoreo | Metadatos DNS y de flujos, con captura selectiva por dispositivo |
+| Detección | Reglas heurísticas para señalar actividad que requiere investigación |
+| Trazabilidad | Registro de acciones y exportación de reportes PDF y CSV |
+| Calidad | Pruebas con pytest y flujo de GitHub Actions |
+
+## Arquitectura general
+
+```mermaid
+flowchart TD
+    U["Analista autorizado"] --> W["Panel Flask"]
+    W --> D["SQLite y reportes"]
+    W --> M["Módulos de monitoreo"]
+    M --> N["Red de laboratorio"]
+    M --> D
+```
+
+## Recorrido recomendado
+
+1. Revisa las capacidades y límites del proyecto.
+2. Consulta la sección de instalación para preparar un entorno autorizado.
+3. Revisa las pruebas automatizadas y la auditoría de seguridad.
+4. Consulta las instrucciones de despliegue antes de exponer el panel.
+
+
 Herramienta de monitoreo y detección de red al estilo de un SOC ligero:
 combina piezas del enfoque de varias herramientas conocidas (inventario
 tipo Fing, DNS tipo Pi-hole, NetFlow tipo ntopng/GlassWire, capturas e
